@@ -50,10 +50,20 @@ jobs:
       - uses: $/.github/actions/setup-node-pnpm
         if: steps.plan.outputs.count != '0'
 
+      # Only the release App and the admin role may push a `v*` tag (the release-tag-protection ruleset).
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        if: steps.plan.outputs.count != '0'
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+
       - name: Test, pack, tag and publish each release, oldest first
         if: steps.plan.outputs.count != '0'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
