@@ -10,16 +10,17 @@ permissions:
   contents: read
   pull-requests: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+# No concurrency group: a cancelled run would be the check's newest result and block the merge,
+# even with a passing run beside it. Every run reads the live labels, so the newest one is right.
 
 jobs:
   check-label:
-    if: github.event.pull_request.draft == false
+    # GitHub counts a skipped job as passing, so a draft skips the steps and reports under another name.
+    name: ${{ github.event.pull_request.draft && 'check-label (draft)' || 'check-label' }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check the release label
+        if: github.event.pull_request.draft == false
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
