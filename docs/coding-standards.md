@@ -133,3 +133,7 @@ error handling, and the supply-chain exposure of every dependency.
   files are generated (`pnpm build:types`) and never committed.
 - **Unit tests with Vitest**, against real code; mock only what the
   runtime can't produce.
+- **Coverage is information, not a target.** `pnpm test:coverage` counts
+  every source file, including those no test loads, but not the CI scripts
+  in `.github/scripts`. On a pull request, the summary of the `Test` run
+  lists the added or changed lines that no unit test runs.
